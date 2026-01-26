@@ -1,18 +1,13 @@
 const { Router } = require("express");
-const authRoutes = require("./auth.js");
-const isSignedIn = require("../middleware/is-signed-in.js");
-
 const router = Router();
+const authRoutes = require("./auth");
+const incidentRoutes = require("./incidents");
+const incidentCtrl = require("../controllers/incidents");
 
-router.get("/", (req, res) => {
-  res.render("index.ejs");
-});
-
-// Example of protecting a route with custom middleware (isSignedIn)
-router.get("/vip", isSignedIn, (req, res) => {
-  res.send("You made it to the vip lounge.");
-});
+// Home page shows the map and the incidents
+router.get("/", incidentCtrl.index);
 
 router.use("/auth", authRoutes);
+router.use("/incidents", incidentRoutes);
 
 module.exports = router;

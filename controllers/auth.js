@@ -1,86 +1,48 @@
 const User = require("../models/user.js");
 const bcrypt = require("bcrypt");
 
-// GET "/auth/register"
+// 1. Render Register Form
 const register = (req, res) => {
   res.render("auth/register.ejs");
 };
 
-// POST "/auth/register"
+// 2. Process Registration
 const registerUser = async (req, res) => {
-  // Make sure username is not already taken
-  const userInDatabase = await User.findOne({ username: req.body.username });
-  if (userInDatabase) {
-    return res.send("Username already taken.");
+  try {
+    const hashedPassword = await bcrypt.hash(req.body.password, 10);
+    await User.create({
+      username: req.body.username,
+      password: hashedPassword,
+    });
+    res.redirect("/auth/login");
+  } catch (error) {
+    res.redirect("/auth/register");
   }
-
-  // Make sure password and confirm password are the same
-  if (req.body.password !== req.body.confirmPassword) {
-    return res.send("Password and Confirm Password must match");
-  }
-
-  // Hash the password
-  const hashedPassword = bcrypt.hashSync(req.body.password, 10);
-
-  // Create our new user
-  const user = await User.create({
-    username: req.body.username,
-    password: hashedPassword,
-  });
-
-  // Manage Session
-  req.session.user = {
-    username: user.username,
-    _id: user._id,
-  };
-
-  req.session.save(() => {
-    res.redirect("/");
-  });
 };
 
-// GET "/auth/login"
+// 3. Render Login Form
 const login = (req, res) => {
   res.render("auth/login.ejs");
 };
 
-// POST "/auth/login"
+// 4. Process Login
 const loginUser = async (req, res) => {
-  // Make sure username is not already taken
-  const userInDatabase = await User.findOne({ username: req.body.username });
-
-  if (!userInDatabase) {
-    return res.send("Login failed. Please try again");
-  }
-
-  // Compare userInDatabase's hashed password against Form Data password hashed by bcrypt
-  const validPassword = bcrypt.compareSync(
-    req.body.password,
-    userInDatabase.password
-  );
-
-  if (!validPassword) {
-    return res.send("Login failed. Please try again.");
-  }
-
-  // Manage Session
-  req.session.user = {
-    username: userInDatabase.username,
-    _id: userInDatabase._id,
-  };
-
-  req.session.save(() => {
+  const user = await User.findOne({ username: req.body.username });
+  if (user && (await bcrypt.compare(req.body.password, user.password))) {
+    req.session.user = { username: user.username, _id: user._id };
     res.redirect("/");
-  });
+  } else {
+    res.send("Login failed.");
+  }
 };
 
-// GET "/auth/sign-out"
+// 5. Sign Out
 const signOut = (req, res) => {
-  req.session.destroy(() => {
-    res.redirect("/");
-  });
+  req.session.destroy();
+  res.redirect("/");
 };
 
+// IMPORTANT: Make sure these names match your routes/auth.js exactly!
 module.exports = {
   register,
   registerUser,
