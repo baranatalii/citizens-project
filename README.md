@@ -2,7 +2,7 @@
 
 This Platform Allows Citizens to Report & Visualize Real-Time Incidents [Emergencies. Traffic. & Utilities] Across Manhattan Using Interactive Mapbox Interface. Built with [ **MEN Stack** MongoDB. Express. Node.js ]
 
-Check out [live version](citizens-project-production.up.railway.app)!
+Check out [live version](https://citizens-project-production.up.railway.app)!
 
 ## 🚀 FEATURES
 
