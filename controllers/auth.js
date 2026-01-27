@@ -1,12 +1,10 @@
 const User = require("../models/user.js");
 const bcrypt = require("bcrypt");
 
-// 1. Render Register Form
 const register = (req, res) => {
   res.render("auth/register.ejs");
 };
 
-// 2. Process Registration
 const registerUser = async (req, res) => {
   try {
     const hashedPassword = await bcrypt.hash(req.body.password, 10);
@@ -20,12 +18,10 @@ const registerUser = async (req, res) => {
   }
 };
 
-// 3. Render Login Form
 const login = (req, res) => {
   res.render("auth/login.ejs");
 };
 
-// 4. Process Login
 const loginUser = async (req, res) => {
   const user = await User.findOne({ username: req.body.username });
   if (user && (await bcrypt.compare(req.body.password, user.password))) {
@@ -36,13 +32,11 @@ const loginUser = async (req, res) => {
   }
 };
 
-// 5. Sign Out
 const signOut = (req, res) => {
   req.session.destroy();
   res.redirect("/");
 };
 
-// IMPORTANT: Make sure these names match your routes/auth.js exactly!
 module.exports = {
   register,
   registerUser,

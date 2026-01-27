@@ -150,20 +150,17 @@
         });
       });
 
-      // Updated Click Logic with Simple Geocoding
       map.on("click", async (e) => {
         const currentUserId = '<%= user ? user._id : "" %>';
         if (currentUserId) {
           const { lng, lat } = e.lngLat;
 
-          // Show form and set coordinates
           document.getElementById("report-form").style.display = "block";
           document.getElementById("lat").value = lat;
           document.getElementById("lng").value = lng;
           document.getElementById("address-display").value =
             "Fetching address...";
 
-          // Simple Fetch for the street name
           try {
             const response = await fetch(
               `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${mapboxgl.accessToken}&limit=1`,

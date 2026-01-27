@@ -8,7 +8,7 @@ const incidentSchema = new mongoose.Schema(
       enum: ["Emergency", "Traffic", "Utility"],
       required: true,
     },
-    address: { type: String }, // New field for the street name
+    address: { type: String }, 
     lng: { type: Number, required: true },
     lat: { type: Number, required: true },
     author: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
